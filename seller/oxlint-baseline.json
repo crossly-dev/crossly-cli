@@ -1,0 +1,12 @@
+{
+  "src/commands/worlds.ts": {
+    "no-useless-escape": {
+      "count": 2
+    }
+  },
+  "src/index.ts": {
+    "no-constant-condition": {
+      "count": 1
+    }
+  }
+}

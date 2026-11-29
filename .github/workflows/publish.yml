@@ -1,0 +1,51 @@
+# Copied into this mirror by the Crossly monorepo (scripts/sync-public-mirrors.mjs): edits here are overwritten.
+#
+# Every sync from the monorepo pushes here. Each package whose version is not on npm yet is built and published
+# with provenance, then tagged and released. The sync moves a version up only when that package's source changed,
+# so unchanged packages are skipped.
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: npm
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: npm 11 (provenance)
+        run: npm install -g npm@latest
+      - id: publish
+        name: Build and publish changed packages
+        run: node .github/publish.mjs
+        env:
+          PUBLISH: ${{ vars.PUBLISH_NPM == 'true' && '1' || '0' }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Tag and release
+        if: steps.publish.outputs.published != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISHED: ${{ steps.publish.outputs.published }}
+        run: |
+          for spec in $PUBLISHED; do
+            git tag "$spec" && git push origin "$spec"
+            gh release create "$spec" --title "$spec" --notes "Published to npm: https://www.npmjs.com/package/${spec%@*}/v/${spec##*@}" --verify-tag
+          done

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": [
+    "//"
+  ],
+  // `build` generates src/generated/commands.ts (tracked) before tsc, so a cache hit restores it with dist/.
+  // @crossly/mcp and @crossly/sdk type through their dist/, so typecheck needs them built. The tests read both
+  // from SOURCE (vitest.config.ts aliases) and drive the CLI in-process (main.ts `run`), so they need no build.
+  "tasks": {
+    "build": {
+      "outputs": [
+        "dist/**",
+        "src/generated/**"
+      ]
+    },
+    "typecheck": {
+      "dependsOn": [
+        "^typecheck",
+        "^build"
+      ]
+    },
+    "test": {
+      "dependsOn": [
+        "transit"
+      ]
+    }
+  }
+}
