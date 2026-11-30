@@ -1,11 +1,6 @@
 # `@crossly/cli`
 
-Crossly from the terminal. <!-- generated:cli-commands -->2,917<!-- /generated:cli-commands --> commands, one for every endpoint.
-
-> **Not on npm yet.** `@crossly/cli` is unreleased — the install command below
-> will 404 until the first publish. To try it now, clone this repo and build from
-> source. Star or watch to hear when it lands.
-
+Crossly from the terminal. <!-- generated:cli-commands -->3,265<!-- /generated:cli-commands --> commands, one for every endpoint.
 
 ```bash
 npm i -g @crossly/cli
@@ -27,7 +22,7 @@ agent can discover the surface without being told about it.
 
 ## Where the commands come from
 
-Nobody wrote <!-- generated:cli-commands -->2,917<!-- /generated:cli-commands --> commands. They are generated from
+Nobody wrote <!-- generated:cli-commands -->3,265<!-- /generated:cli-commands --> commands. They are generated from
 `packages/mcp/src/registry.ts` — the same array the MCP server serves — so
 help text, flags and validation are read from the tool being run and cannot
 disagree with it.

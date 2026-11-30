@@ -35,7 +35,17 @@ export const CLI_SCOPES = [
   'items:write',
   'creator:read',
   'catalog:read',
+  // `crossly storefronts *` (and the --storefront flags' store lookups).
+  'storefronts:read', 'storefronts:write',
   'tax:read', 'tax:write',
   // Books & tax writes: expenses, 1099-K amounts, the tax profile (business name, EIN, address).
   'books:write',
 ];
+
+/**
+ * Scopes no OAuth token carries, not even a first-party one like the CLI's: Atlas's consent path refuses them for
+ * every app (api-kit lib/scopes.ts THIRD_PARTY_FORBIDDEN_SCOPES; lib/oauth-provider/scopes.ts keeps that ceiling for
+ * first-party apps too). Asking for them would fail the whole `crossly login`, so they are left out of CLI_SCOPES and
+ * the `team *` / `apps *` commands need a PAT that holds them (`CROSSLY_PAT`). run-tool.ts says so on the 403.
+ */
+export const PAT_ONLY_SCOPES: readonly string[] = ['team:read', 'team:manage', 'apps:read', 'apps:write', 'billing:write', 'payouts:write', 'funding:write', 'funding:approve'];

@@ -168,7 +168,7 @@ async function runAuth(verb: string, flags: Record<string, string | boolean>): P
     if (!token) {
       process.stdout.write(
         'Pass a buyer OAuth token:\n\n' +
-          `    ${BIN} login --token <Atlas access token, or a legacy crossly_oat_...>\n\n` +
+          `    ${BIN} login --token <Atlas access token (a JWT, eyJ...)>\n\n` +
           'Buyer tokens come from the Crossly OAuth consent screen — there is no\n' +
           'buyer equivalent of a personal access token, because the scopes are\n' +
           'granted by a person agreeing to them.\n',

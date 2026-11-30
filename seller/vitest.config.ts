@@ -1,5 +1,5 @@
-import { existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { existsSync, realpathSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
@@ -22,22 +22,30 @@ import { defineConfig } from 'vitest/config';
  * and the client the CLI configures would never reach the tools.
  *
  * Exact-match patterns, so `@crossly/mcp` never swallows its subpaths. Each
- * alias applies only when the sibling source exists: a standalone copy of this
- * package (the public mirror) resolves the published packages as usual. The
+ * alias reads the source through the DECLARED dependency in node_modules (the
+ * workspace links the sibling package, which has src/), never a sibling
+ * folder; installed from npm a package has no src/, so a standalone clone (the
+ * public mirror) gets no alias and resolves the published packages. The
  * shipped binary is unchanged: `tsc` still compiles against the packages'
  * types, and the bin is still dist/index.js.
  */
 const here = dirname(fileURLToPath(import.meta.url));
 
-const SOURCES: Array<[RegExp, string]> = [
-  [/^@crossly\/mcp\/registry$/, '../mcp/src/registry.ts'],
-  [/^@crossly\/mcp\/api$/, '../mcp/src/api.ts'],
-  [/^@crossly\/sdk$/, '../sdk/src/index.ts'],
+/** A declared dependency's source file when the install links the workspace package (it has src/), else null. */
+function source(pkg: string, file: string): string | null {
+  const dir = join(here, 'node_modules', ...pkg.split('/'));
+  if (!existsSync(dir)) return null;
+  const abs = join(realpathSync(dir), file);
+  return existsSync(abs) ? abs : null;
+}
+
+const SOURCES: Array<[RegExp, string | null]> = [
+  [/^@crossly\/mcp\/registry$/, source('@crossly/mcp', 'src/registry.ts')],
+  [/^@crossly\/mcp\/api$/, source('@crossly/mcp', 'src/api.ts')],
+  [/^@crossly\/sdk$/, source('@crossly/sdk', 'src/index.ts')],
 ];
 
-const alias = SOURCES.map(([find, rel]) => ({ find, replacement: resolve(here, rel) })).filter((a) =>
-  existsSync(a.replacement),
-);
+const alias = SOURCES.flatMap(([find, replacement]) => (replacement ? [{ find, replacement }] : []));
 
 export default defineConfig({
   resolve: { alias },

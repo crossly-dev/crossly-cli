@@ -12,6 +12,8 @@ import { configureClient } from '@crossly/mcp/api';
 import { CliError, EXIT } from '../exit.js';
 import { buildArgs, type SchemaLike } from '../args.js';
 import { client } from '../client.js';
+import { envToken } from '../auth/store.js';
+import { PAT_ONLY_SCOPES } from '../scopes.js';
 import { note, printResult, type Format } from '../render/output.js';
 
 const BY_NAME = new Map<string, ToolDef>(ALL_TOOLS.map((t) => [t.name, t]));
@@ -25,12 +27,12 @@ export function allTools(): ToolDef[] {
 }
 
 /** Wrap the API's error envelope so the exit code carries the right meaning. */
-function toCliError(err: unknown): CliError {
+export function toCliError(err: unknown): CliError {
   if (err instanceof CliError) return err;
 
   const e = err as {
     status?: number;
-    payload?: { code?: string; message?: string };
+    payload?: { code?: string; message?: string; required?: string };
     message?: string;
     correlationId?: string;
   };
@@ -43,7 +45,13 @@ function toCliError(err: unknown): CliError {
   // cannot tell them apart re-runs the same login forever.
   if (status === 401) return new CliError(message, EXIT.unauthenticated, code, e.correlationId);
   if (status === 403 && code === 'insufficient_scope') {
-    return new CliError(message, EXIT.forbiddenScope, code, e.correlationId);
+    const required = e.payload?.required;
+    const hint =
+      required && PAT_ONLY_SCOPES.includes(required) && !envToken()
+        ? ` ${required} is never granted to a \`crossly login\` session (no OAuth app may hold it): create a personal ` +
+          `access token with ${required} in Settings -> API and run with CROSSLY_PAT=<token>.`
+        : '';
+    return new CliError(message + hint, EXIT.forbiddenScope, code, e.correlationId);
   }
   return new CliError(message, EXIT.failure, code, e.correlationId);
 }

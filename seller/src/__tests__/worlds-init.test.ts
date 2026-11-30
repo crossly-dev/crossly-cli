@@ -4,6 +4,7 @@
  */
 // select-tests: walks packages/worlds/templates
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -23,7 +24,24 @@ afterAll(async () => {
   for (const d of dirs) await rm(d, { recursive: true, force: true });
 });
 
-describe('crossly worlds init', () => {
+// @crossly/worlds is a devDependency: the monorepo always links it, a standalone clone of the public crossly-cli
+// repo cannot install it (it is not on npm), and `crossly worlds init` then says so instead of scaffolding.
+const hasWorlds = ((): boolean => {
+  try {
+    createRequire(import.meta.url).resolve('@crossly/worlds/package.json');
+    return true;
+  } catch {
+    return false;
+  }
+})();
+
+describe.runIf(!hasWorlds)('crossly worlds init without @crossly/worlds', () => {
+  it('names the missing package', async () => {
+    await expect(listTemplates()).rejects.toThrow(/@crossly\/worlds is not installed/);
+  });
+});
+
+describe.runIf(hasWorlds)('crossly worlds init', () => {
   it('lists the shipped templates', async () => {
     expect(await listTemplates()).toContain('obby');
   });

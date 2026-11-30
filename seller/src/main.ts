@@ -368,12 +368,16 @@ FLAGS
 
 const MCP_HELP = `crossly mcp install — wire Crossly into an AI client
 
-  crossly mcp install                    detect the client, mint a token, write it
+  crossly mcp install                    detect the client, get a token, write it
   crossly mcp install --client cursor
+  crossly mcp install --token crossly_pat_live_…
   crossly mcp install --print            show the config, write nothing
 
-Mints its own PAT rather than reusing your session: an MCP client reads its
-config once and holds it for weeks, and a session token would expire.
+Gives the MCP server its own PAT rather than your session: an MCP client reads
+its config once and holds it for weeks, and a session token would expire.
+With CROSSLY_PAT set it mints one from that PAT. From a \`crossly login\`
+session it opens the token page with the name and scopes filled in and asks
+you to paste the token you create (app sessions cannot mint PATs).
 
 FLAGS
   --client   claude | cursor | claude-code

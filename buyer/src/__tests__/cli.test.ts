@@ -61,10 +61,10 @@ describe('command map covers the registry', () => {
     expect(new Set(paths).size).toBe(paths.length);
   });
 
-  it('resolves all 114 buyer tools', () => {
+  it('resolves all 204 buyer tools', () => {
     expect(TOOL_BY_COMMAND.size).toBe(ALL_TOOLS.length);
-    // = buyer-mcp's registry.test.ts count (share cards E4, loyalty E2/E3 and buyer-app pets p4-51 added six)
-    expect(ALL_TOOLS.length).toBe(114);
+    // = buyer-mcp's registry.test.ts count (share cards E4, loyalty E2/E3 and buyer-app pets p4-51 added six, store credit one; 89 moved from the seller server)
+    expect(ALL_TOOLS.length).toBe(204);
   });
 });
 

@@ -1,5 +1,5 @@
-import { existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { existsSync, realpathSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
@@ -22,20 +22,29 @@ import { defineConfig } from 'vitest/config';
  * (registry-source.test.ts pins this).
  *
  * Exact-match patterns, so `@crossly/buyer-mcp` never swallows its subpaths.
- * Each alias applies only when the sibling source exists: a standalone copy
- * of this package (the public mirror) resolves the published packages as
- * usual. The shipped binary is unchanged: `tsc` still compiles against the
+ * Each alias reads the source through the DECLARED dependency in node_modules
+ * (the workspace links the sibling package, which has src/), never a sibling
+ * folder; installed from npm a package has no src/, so a standalone clone (the
+ * public mirror) gets no alias and resolves the published packages. The shipped binary is unchanged: `tsc` still compiles against the
  * packages' types, and `pnpm -r build` builds them first (topological order).
  */
 const here = dirname(fileURLToPath(import.meta.url));
 
-const SOURCES: Array<[RegExp, string]> = [
-  [/^@crossly\/buyer-mcp\/registry$/, '../buyer-mcp/src/registry.ts'],
-  [/^@crossly\/buyer-mcp\/api$/, '../buyer-mcp/src/api.ts'],
-  [/^@crossly\/buyer-sdk$/, '../buyer-sdk/src/index.ts'],
+/** A declared dependency's source file when the install links the workspace package (it has src/), else null. */
+function source(pkg: string, file: string): string | null {
+  const dir = join(here, 'node_modules', ...pkg.split('/'));
+  if (!existsSync(dir)) return null;
+  const abs = join(realpathSync(dir), file);
+  return existsSync(abs) ? abs : null;
+}
+
+const SOURCES: Array<[RegExp, string | null]> = [
+  [/^@crossly\/buyer-mcp\/registry$/, source('@crossly/buyer-mcp', 'src/registry.ts')],
+  [/^@crossly\/buyer-mcp\/api$/, source('@crossly/buyer-mcp', 'src/api.ts')],
+  [/^@crossly\/buyer-sdk$/, source('@crossly/buyer-sdk', 'src/index.ts')],
 ];
 
-const alias = SOURCES.map(([find, rel]) => ({ find, replacement: resolve(here, rel) })).filter((a) => existsSync(a.replacement));
+const alias = SOURCES.flatMap(([find, replacement]) => (replacement ? [{ find, replacement }] : []));
 
 export default defineConfig({
   resolve: { alias },

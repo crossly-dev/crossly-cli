@@ -51,7 +51,7 @@ export async function login(raw: Record<string, string | boolean>, format: Forma
     note('Unset it first if you want `crossly login` to take effect.');
   }
 
-  const auth = await cliLogin({ webBase: webBase(), apiBase: apiBase(), mode: loginMode(raw) });
+  const auth = await cliLogin({ webBase: webBase(), apiBase: apiBase(null), mode: loginMode(raw) });
   try {
     await auth.login();
   } catch (err) {
@@ -79,7 +79,7 @@ export async function logout(format: Format): Promise<void> {
     if (res.ok && isRevocation(input)) revoked = true;
     return res;
   };
-  const auth = await cliLogin({ webBase: webBase(), apiBase: apiBase(), fetch: watched });
+  const auth = await cliLogin({ webBase: webBase(), apiBase: apiBase(null), fetch: watched });
   await auth.logout();
   if (envToken()) {
     // Clearing the file cannot unset an env var, and saying "signed out" while
@@ -112,7 +112,7 @@ export async function whoami(format: Format): Promise<void> {
       account,
       tokenSource: source === 'env' ? 'CROSSLY_PAT' : authPath(),
       tokenPrefix: `${token.slice(0, 16)}…`,
-      apiBase: apiBase(),
+      apiBase: apiBase(null),
     },
     format,
   );

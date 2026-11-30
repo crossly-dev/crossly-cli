@@ -2,13 +2,9 @@
 
 Your Crossly shopping, from the terminal.
 
-> **Not on npm yet.** `@crossly/buyer-cli` is unreleased — the install command below
-> will 404 until the first publish. To try it now, clone this repo and build from
-> source. Star or watch to hear when it lands.
-
 ```bash
 npm i -g @crossly/buyer-cli
-crossly-buyer login --token crossly_oat_...
+crossly-buyer login --token <buyer OAuth access token>
 crossly-buyer cart get
 ```
 
@@ -16,8 +12,8 @@ crossly-buyer cart get
 
 | | |
 |---|---|
-| `crossly` ([@crossly/cli](https://github.com/crossly-dev/crossly-cli)) | a seller's **store** — <!-- generated:cli-commands -->2,917<!-- /generated:cli-commands --> commands |
-| `crossly-buyer` (this) | a person's **own shopping** — <!-- generated:buyer-cli-commands -->114<!-- /generated:buyer-cli-commands --> commands |
+| `crossly` ([@crossly/cli](https://github.com/crossly-dev/crossly-cli)) | a seller's **store** — <!-- generated:cli-commands -->3,265<!-- /generated:cli-commands --> commands |
+| `crossly-buyer` (this) | a person's **own shopping** — <!-- generated:buyer-cli-commands -->204<!-- /generated:buyer-cli-commands --> commands |
 
 Different credentials, so different binaries rather than one with a `--buyer` flag. If only `CROSSLY_PAT` is set, this CLI says so and points you at the other one instead of failing with an opaque 403.
 
@@ -69,12 +65,12 @@ Columns ending in `Cents` are formatted as `$45.00` in table output. `--json` le
 ## Auth
 
 ```bash
-crossly-buyer login --token crossly_oat_...   # stored 0600 at ~/.crossly/buyer-auth.json
+crossly-buyer login --token <access token>   # stored 0600 at ~/.crossly/buyer-auth.json
 crossly-buyer whoami
 crossly-buyer logout
 ```
 
-`CROSSLY_BUYER_TOKEN` in the environment takes precedence, so CI needs no file and a shell can override a stale token without logging out.
+`login` takes a buyer OAuth access token: the JWT Crossly's authorization server (Atlas, `https://crossly.net/atlas`) issues for `buyer:*` scopes, obtained through the authorization flow in the [Buyer API docs](https://crossly.net/shop/docs/authentication). A seller `crossly_pat_…` is refused at `login`. `CROSSLY_BUYER_TOKEN` in the environment takes precedence, so CI needs no file and a shell can override a stale token without logging out.
 
 Stored separately from the seller CLI's `~/.crossly/auth.json` on purpose — sharing one file would mean `crossly login` and `crossly-buyer login` silently overwrite each other.
 

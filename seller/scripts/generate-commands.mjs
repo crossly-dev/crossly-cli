@@ -31,13 +31,28 @@
  * nobody can review, and a diff showing "47 new commands appeared" is exactly
  * the review that should happen when someone adds 47 endpoints.
  */
-import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CLI = join(HERE, '..');
-const TOOLS_DIR = join(CLI, '..', 'mcp', 'src', 'tools');
+/**
+ * The registry is read through the dependency this package declares, never a sibling folder, so the script runs the
+ * same in the monorepo and in a standalone clone of the public crossly-cli repo. In the monorepo
+ * node_modules/@crossly/mcp links packages/mcp and the tools are its src/*.ts; installed from npm the package has
+ * only dist/, whose compiled tools/*.js carry the same `name: '…'` literals, so the tree matches the installed
+ * registry exactly (the one command-coverage.test.ts reads).
+ */
+const MCP = join(CLI, 'node_modules', '@crossly', 'mcp');
+const MCP_REAL = existsSync(MCP) ? realpathSync(MCP) : null;
+const FROM_SOURCE = Boolean(MCP_REAL && existsSync(join(MCP_REAL, 'src', 'tools')));
+const TOOLS_DIR = MCP_REAL ? join(MCP_REAL, FROM_SOURCE ? 'src' : 'dist', 'tools') : null;
+const EXT = FROM_SOURCE ? '.ts' : '.js';
+if (!TOOLS_DIR || !existsSync(TOOLS_DIR)) {
+  console.error('generate-commands: @crossly/mcp is not installed (node_modules/@crossly/mcp): install first');
+  process.exit(1);
+}
 const OUT = join(CLI, 'src', 'generated', 'commands.ts');
 
 /**
@@ -102,6 +117,7 @@ const VERB_OVERRIDES = {
   // beat a clever rule nobody can predict.
   list_bulk_relist: 'bulk-relist',
   list_bulk_crosspost: 'bulk-crosspost',
+  list_bulk_crosspost_preflight: 'bulk-crosspost-preflight',
   list_bulk_delist: 'bulk-delist',
   list_bulk_delete: 'bulk-delete',
   list_bulk_hard_delete: 'bulk-hard-delete',
@@ -276,15 +292,15 @@ function domains() {
         readdirSync(join(TOOLS_DIR, rel), { withFileTypes: true }).flatMap((e) =>
           e.isDirectory()
             ? walk(join(rel, e.name))
-            : e.name.endsWith('.ts') && e.name !== 'types.ts'
+            : e.name.endsWith(EXT) && e.name !== `types${EXT}`
               ? [join(rel, e.name)]
               : [],
         );
       add(entry.name, walk(entry.name));
       continue;
     }
-    if (!entry.name.endsWith('.ts') || entry.name === 'types.ts') continue;
-    add(entry.name.replace(/\.ts$/, ''), [entry.name]);
+    if (!entry.name.endsWith(EXT) || entry.name === `types${EXT}`) continue;
+    add(entry.name.slice(0, -EXT.length), [entry.name]);
   }
   return out;
 }
