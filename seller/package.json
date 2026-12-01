@@ -49,7 +49,7 @@
   },
   "dependencies": {
     "@atlasauth/backend": "0.72.1",
-    "@crossly/sdk": "^0.3.6",
+    "@crossly/sdk": "^0.3.7",
     "@crossly/mcp": "^0.3.7"
   },
   "devDependencies": {
@@ -64,6 +64,6 @@
     "access": "public"
   },
   "crossly": {
-    "sourceHash": "a436539410b739aa82c2e83d299a64c92355d4252f7c5d76a38fd0892dd41ff7"
+    "sourceHash": "5ae8ead1ba982c7c239942c49840ea6ae003bce5f3a05e609e8c9f2915c5a5ef"
   }
 }

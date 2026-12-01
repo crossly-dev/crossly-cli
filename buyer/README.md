@@ -12,8 +12,8 @@ crossly-buyer cart get
 
 | | |
 |---|---|
-| `crossly` ([@crossly/cli](https://github.com/crossly-dev/crossly-cli)) | a seller's **store** — <!-- generated:cli-commands -->3,281<!-- /generated:cli-commands --> commands |
-| `crossly-buyer` (this) | a person's **own shopping** — <!-- generated:buyer-cli-commands -->204<!-- /generated:buyer-cli-commands --> commands |
+| `crossly` ([@crossly/cli](https://github.com/crossly-dev/crossly-cli)) | a seller's **store** — <!-- generated:cli-commands -->3,292<!-- /generated:cli-commands --> commands |
+| `crossly-buyer` (this) | a person's **own shopping** — <!-- generated:buyer-cli-commands -->206<!-- /generated:buyer-cli-commands --> commands |
 
 Different credentials, so different binaries rather than one with a `--buyer` flag. If only `CROSSLY_PAT` is set, this CLI says so and points you at the other one instead of failing with an opaque 403.
 

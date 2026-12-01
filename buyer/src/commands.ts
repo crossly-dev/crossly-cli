@@ -34,6 +34,9 @@ const MAP: Record<string, string> = {
   list_my_purchases: 'orders list',
   get_my_cashback: 'cashback list',
 
+  list_my_appointments: 'appointments list',
+  cancel_my_appointment: 'appointments cancel',
+
   get_my_cart: 'cart get',
   add_to_my_cart: 'cart add',
   remove_from_my_cart: 'cart remove',
