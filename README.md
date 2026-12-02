@@ -36,4 +36,4 @@ Each folder has its own README with setup and examples. Docs: https://crossly.ne
 
 [MIT](LICENSE)
 
-_Synced from the Crossly monorepo at 1777d2d5d. Open issues here; pull requests are welcome but are applied upstream._
+_Synced from the Crossly monorepo at 2b003ce62. Open issues here; pull requests are welcome but are applied upstream._
