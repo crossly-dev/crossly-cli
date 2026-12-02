@@ -110,20 +110,13 @@ const VERB_OVERRIDES = {
   // A verb must start with a letter: "1099k-reconciliation" needs quoting in some shells.
   get_1099k_reconciliation: 'reconcile-1099k',
 
-  // In listings.ts, `list_` abbreviates LISTING — it is the noun, not the verb
-  // "list". The rule cannot know that (`list_listings` genuinely does start
-  // with the verb), and guessing from what follows would be a heuristic that
-  // breaks the next time someone adds `list_something`. Eight explicit lines
-  // beat a clever rule nobody can predict.
-  list_bulk_relist: 'bulk-relist',
-  list_bulk_crosspost: 'bulk-crosspost',
-  list_bulk_crosspost_preflight: 'bulk-crosspost-preflight',
-  list_bulk_delist: 'bulk-delist',
-  list_bulk_delete: 'bulk-delete',
-  list_bulk_hard_delete: 'bulk-hard-delete',
-  list_bulk_update: 'bulk-update',
-  list_bulk_check_status: 'bulk-check-status',
-  list_bulk_delist_preview: 'bulk-delist-preview',
+  // The bulk listing tools were list_bulk_* (`list_` abbreviating LISTING) until 2026-12, when they were renamed
+  // verb-first (bulk_relist_listings, preview_bulk_delist...). The rest derive to their old commands by themselves;
+  // these keep the commands they always had.
+  bulk_check_listing_status: 'bulk-check-status',
+  preflight_bulk_crosspost: 'bulk-crosspost-preflight',
+  preview_bulk_delist: 'bulk-delist-preview',
+  preview_bulk_update: 'bulk-update-preview',
 
   // `stake` is both a noun and a verb, so `get_cbx_stake` (read my stake)
   // and `stake_cbx` (put tokens at stake) both reduce to `cbx-rewards
