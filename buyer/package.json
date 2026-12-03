@@ -1,6 +1,6 @@
 {
   "name": "@crossly/buyer-cli",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Your Crossly shopping from the terminal — cart, orders, wishlists, offers and cashback.",
   "license": "MIT",
   "homepage": "https://crossly.net",
@@ -60,6 +60,6 @@
     "access": "public"
   },
   "crossly": {
-    "sourceHash": "740a11649321fb49de9acd5a74af5d9a7002b0eb0b15dd574432bc3fc8bf29d7"
+    "sourceHash": "104d08a483f8f4e42ddf0ee5c84a70843898b74b59e805940c996e966d4458b9"
   }
 }
