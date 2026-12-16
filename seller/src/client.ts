@@ -6,18 +6,18 @@
  * halfway through a paginated walk would otherwise have to know how to recover
  * on its own, and 287 commands cannot each be trusted to.
  */
-import { createClient, defaultBaseUrlFor, type CrosslyClient } from '@crossly/sdk';
-import { CliError, EXIT } from './exit.js';
-import { envToken, readAuth } from './auth/store.js';
+import { createClient, type CrosslyClient, defaultBaseUrlFor } from '@crossly/sdk';
+
 import { cliLogin, isLoginRequired } from './auth/login.js';
+import { envToken, readAuth } from './auth/store.js';
+import { CliError, EXIT } from './exit.js';
 
 export const DEFAULT_API_BASE = 'https://crossly.net/api';
 
 /**
- * The API this run talks to: `CROSSLY_API_BASE_URL` when set; else, for a `CROSSLY_PAT`, the environment the token
- * belongs to (the SDK's defaultBaseUrlFor: `crossly_pat_test_…` → the sandbox, otherwise production — a test token
- * sent to production is refused `credential_environment_mismatch`); else the API the stored login was made for;
- * else production.
+ * The API this run talks to: `CROSSLY_API_BASE_URL` when set; else, for a `CROSSLY_PAT`, production (the SDK's
+ * defaultBaseUrlFor: live and test tokens share https://crossly.net/api, where a `crossly_pat_test_…` token acts on
+ * its sandbox seller); else the API the stored login was made for; else production.
  */
 export function apiBase(token: string | null = envToken()): string {
   const explicit = process.env.CROSSLY_API_BASE_URL;
