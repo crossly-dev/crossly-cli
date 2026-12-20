@@ -87,6 +87,8 @@ const GROUP_ALIASES = {
  */
 const VERB_OVERRIDES = {
   get_me: 'me',
+  // The ready-to-print list vs printing it on the print agent (`orders print-queue` = the list).
+  print_order_queue: 'print-queue-run',
   // One mailbox's picked-up emails vs the mailbox list: both derive to `email-connections list`.
   list_email_connection_emails: 'emails',
   // The print-ready label PDF vs sending it to the print agent (print_order_label keeps `print-label`).
