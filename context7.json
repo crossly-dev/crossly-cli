@@ -1,0 +1,5 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Crossly CLI",
+  "description": "Command-line interface for the Crossly crosslisting API: a command for every API endpoint, for seller and buyer accounts, scriptable and agent-friendly."
+}
