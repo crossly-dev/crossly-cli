@@ -7,14 +7,15 @@
  * cannot disagree with the tool they describe, because there is only one
  * description of it.
  */
-import { ALL_TOOLS, type ToolDef } from '@crossly/mcp/registry';
 import { configureClient } from '@crossly/mcp/api';
-import { CliError, EXIT } from '../exit.js';
+import { ALL_TOOLS, type ToolDef } from '@crossly/mcp/registry';
+
 import { buildArgs, type SchemaLike } from '../args.js';
-import { client } from '../client.js';
 import { envToken } from '../auth/store.js';
+import { client } from '../client.js';
+import { CliError, EXIT } from '../exit.js';
+import { type Format, note, printResult } from '../render/output.js';
 import { PAT_ONLY_SCOPES } from '../scopes.js';
-import { note, printResult, type Format } from '../render/output.js';
 
 const BY_NAME = new Map<string, ToolDef>(ALL_TOOLS.map((t) => [t.name, t]));
 
@@ -49,7 +50,7 @@ export function toCliError(err: unknown): CliError {
     const hint =
       required && PAT_ONLY_SCOPES.includes(required) && !envToken()
         ? ` ${required} is never granted to a \`crossly login\` session (no OAuth app may hold it): create a personal ` +
-          `access token with ${required} in Settings -> API and run with CROSSLY_PAT=<token>.`
+          `access token with ${required} in Settings -> API & developers -> Personal access tokens and run with CROSSLY_PAT=<token>.`
         : '';
     return new CliError(message + hint, EXIT.forbiddenScope, code, e.correlationId);
   }
@@ -64,10 +65,7 @@ export function toCliError(err: unknown): CliError {
  * three-step command emit three unrelated blobs. `runTool` below is the
  * single-call path that prints; this is what everything else composes with.
  */
-export async function callTool(
-  tool: ToolDef,
-  args: Record<string, unknown>,
-): Promise<unknown> {
+export async function callTool(tool: ToolDef, args: Record<string, unknown>): Promise<unknown> {
   configureClient(await client());
   try {
     return await tool.handler(args);
@@ -104,11 +102,7 @@ export interface RunOptions {
  * a server round trip: the point is to answer "did I spell this right" without
  * touching an account, and any version that called the API would defeat that.
  */
-export async function runTool(
-  tool: ToolDef,
-  raw: Record<string, string | boolean>,
-  opts: RunOptions,
-): Promise<void> {
+export async function runTool(tool: ToolDef, raw: Record<string, string | boolean>, opts: RunOptions): Promise<void> {
   const args = buildArgs(raw, tool.inputSchema as SchemaLike);
 
   if (opts.dryRun) {

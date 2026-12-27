@@ -20,12 +20,13 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { callTool, requireTool } from './run-tool.js';
-import { CliError, EXIT } from '../exit.js';
-import { apiBase, webBase } from '../client.js';
+
 import { envToken } from '../auth/store.js';
+import { apiBase, webBase } from '../client.js';
+import { CliError, EXIT } from '../exit.js';
+import { type Format, note, printResult } from '../render/output.js';
 import { CLI_SCOPES } from '../scopes.js';
-import { note, printResult, type Format } from '../render/output.js';
+import { callTool, requireTool } from './run-tool.js';
 
 interface ClientTarget {
   id: string;
@@ -177,7 +178,7 @@ async function mintWithPat(name: string): Promise<string> {
   const token = created?.token ?? created?.secret;
   if (!token) {
     throw new CliError(
-      'Could not mint a token for the MCP client. Create one in Settings → API and pass it with --token.',
+      'Could not mint a token for the MCP client. Create one in Settings → API & developers → Personal access tokens and pass it with --token.',
       EXIT.failure,
       'pat_mint_failed',
     );
@@ -230,7 +231,11 @@ function openBrowser(url: string): void {
         ? ['open', [url]]
         : ['xdg-open', [url]];
   try {
-    const child = spawn(cmd, args as string[], { stdio: 'ignore', detached: true, windowsVerbatimArguments: process.platform === 'win32' });
+    const child = spawn(cmd, args as string[], {
+      stdio: 'ignore',
+      detached: true,
+      windowsVerbatimArguments: process.platform === 'win32',
+    });
     child.on('error', () => {
       // No opener (a headless box): the URL is already on screen.
     });
