@@ -1,0 +1,38 @@
+# Copied into this mirror by the Crossly monorepo (scripts/sync-public-mirrors.mjs): edits here are overwritten.
+#
+# OpenSSF Scorecard (https://scorecard.dev): scores this repository's supply-chain practices and publishes the
+# result, which is what the scorecard.dev viewer and the README badge read. Publishing has rules: this job may only
+# hold the permissions below and may only use the checkout and scorecard actions, so keep other steps out of it.
+name: Scorecard
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 5 * * 2'
+  workflow_dispatch:
+
+permissions: read-all
+
+concurrency:
+  group: scorecard
+  cancel-in-progress: true
+
+jobs:
+  analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      security-events: write
+      id-token: write
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ossf/scorecard-action@v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
