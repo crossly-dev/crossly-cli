@@ -1,5 +1,11 @@
 # @crossly/cli
 
+## 0.3.20
+
+_2026-12-29_
+
+- Maintenance release: internal changes and dependency updates, with no change recorded for users of the package.
+
 ## 0.3.19
 
 _2026-12-29_
