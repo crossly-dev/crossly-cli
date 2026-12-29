@@ -1,0 +1,75 @@
+# Copied into this mirror by the Crossly monorepo (scripts/sync-public-mirrors.mjs): edits here are overwritten.
+#
+# Builds each package in this repository and runs its test suite (vitest) with a coverage summary, on every push
+# and pull request. The same suites run in the Crossly monorepo before a change is synced here; this run shows
+# that they also pass from a plain clone, with the dependencies npm serves.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [seller, buyer]
+    defaults:
+      run:
+        working-directory: ${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # A sync can push this package pinned to a sibling @crossly version that the Publish workflow of another
+      # repository is still sending to npm. Wait for it (up to 20 minutes) instead of failing the install.
+      - name: Wait for @crossly dependencies on npm
+        run: |
+          deps=$(node -p "Object.entries(require('./package.json').dependencies ?? {}).filter(([n]) => n.startsWith('@crossly/')).map(([n, r]) => n + '@' + String(r).replace(/^[\^~]/, '')).join(' ')")
+          for dep in $deps; do
+            for i in $(seq 1 40); do
+              if [ -n "$(npm view "$dep" version 2>/dev/null)" ]; then break; fi
+              if [ "$i" = 40 ]; then echo "$dep is still not on npm"; exit 1; fi
+              echo "waiting for $dep to be published"
+              sleep 30
+            done
+          done
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Build
+        run: npm run build --if-present
+      # The coverage provider is installed here, at the version of the vitest the package uses, so the packages
+      # do not carry it as a dependency.
+      - name: Test with coverage
+        run: |
+          vitest_version=$(node -p "JSON.parse(require('fs').readFileSync('node_modules/vitest/package.json', 'utf8')).version")
+          npm install --no-save --no-audit --no-fund "@vitest/coverage-v8@$vitest_version"
+          set -o pipefail
+          npm test -- --coverage --coverage.reporter=text-summary --coverage.reporter=text | tee "$RUNNER_TEMP/test.log"
+      - name: Coverage summary
+        if: always()
+        run: |
+          {
+            echo "### Coverage: ${{ matrix.package }}"
+            echo
+            echo '```'
+            sed -n '/Coverage summary/,/^=\{10,\}$/p' "$RUNNER_TEMP/test.log" | sed 's/\x1b\[[0-9;]*m//g'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
