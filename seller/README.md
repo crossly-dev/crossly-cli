@@ -16,7 +16,7 @@
   <a href="https://github.com/crossly-dev">All Crossly repos</a>
 </p>
 
-Crossly from the terminal. <!-- generated:cli-commands -->3,362<!-- /generated:cli-commands --> commands, one for every endpoint.
+Crossly from the terminal. <!-- generated:cli-commands -->3,363<!-- /generated:cli-commands --> commands, one for every endpoint.
 
 ## Quick start
 
@@ -40,7 +40,7 @@ agent can discover the surface without being told about it.
 
 ## Where the commands come from
 
-Nobody wrote <!-- generated:cli-commands -->3,362<!-- /generated:cli-commands --> commands. They are generated from
+Nobody wrote <!-- generated:cli-commands -->3,363<!-- /generated:cli-commands --> commands. They are generated from
 `packages/mcp/src/registry.ts` - the same array the MCP server serves - so
 help text, flags and validation are read from the tool being run and cannot
 disagree with it.
