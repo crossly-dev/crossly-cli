@@ -1,5 +1,19 @@
 # @crossly/cli
 
+## 0.3.23
+
+_2026-12-30_
+
+- Currency on the rest of the money the API sends. Additive: no field changed name or unit.
+
+  Customers: `totalSpent` is now a true total in your store currency (each order converted at the rate of the day it sold) with `currency` and `unconvertedSales` beside it, and each order in a customer's history has its own `currency`. Returns carry `currency` on the list, the detail and write responses, and on the refund quote. `GET /v1/orders/{id}/refunds` rows and refund responses carry `currency`.
+
+  Repricing: reprice events, an assignment's `lastMove` and a waiting approval's `reprice` carry the `currency` of the price that marketplace copy shows (null for events recorded before); an assignment's floor has `floorCurrency`. `GET /v1/listings/{id}/offer-floor` already named its `currency`.
+
+  Price history returns one currency per reply (`currency`, and `otherCurrencies` for what was left out) instead of mixing price points. Comp watchlists and their comps name `currency` (US dollars). The marketplace label quote names its `currency`.
+
+  Types gain the matching optional fields.
+
 ## 0.3.22
 
 _2026-12-30_
