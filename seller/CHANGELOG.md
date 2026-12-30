@@ -1,5 +1,25 @@
 # @crossly/cli
 
+## 0.3.21
+
+_2026-12-30_
+
+- Asana: `crossly.asana.sendTestTask()` and `view=test_task` on the MCP tool `asana_integration`, over POST /v1/integrations/asana/test-task. It creates one sample task named Crossly test task in the project you picked and returns its link, so you can see the integration work without a sale. Completing the test task changes nothing in Crossly. At most one a minute per store.
+- Multi-currency reads. Every order, sale and offer now carries `currency` (ISO 4217, upper-case, never null): the currency its amounts are in, which is the marketplace's own (an eBay UK order is GBP). The `sale.detected`, `order.created`, `order.refunded`, `refund.issued` and offer webhooks carry it too.
+
+  Totals are now in your store currency. Analytics, books, the order and sale summaries and the glance used to add amounts in different currencies together as if they were the same; each sale is now converted at the exchange rate of the day it was made (European Central Bank reference rates) before it is summed. Those responses gain a top-level `currency` (the store currency all of their sums are in) and `unconvertedSales` (how many sales were left out because their currency has no exchange rate, normally 0). No field changed name or unit. If all your sales are in your store currency, no number changes.
+
+  `GET /v1/glance` (`crossly.glance.get`, `get_glance`) reports the store currency instead of a fixed `USD`, and each order in its list has its own `currency`. `health.nonUsdSales` is deprecated: it now equals `health.unconvertedSales`. The books transactions CSV gains converted columns only when a sale is in another currency than the books; a single-currency file is unchanged. The 1099-K comparison is in US dollars whatever your store currency.
+
+  Offers. `GET /v1/inbox` conversations (and offer messages inside one) carry `offerCurrency` beside `offerAmount`. The offer routes (`POST /v1/inbox/{id}/offer`, `/v1/inbox/conversations/{id}/offer-action`, `/v1/inbox/{id}/send-offer`, `/v1/offers/{id}/respond`) take the amount in the offer's own currency, as before, and now say so: the response has `currency`, and you may send `currency` with the amount. If it is not the offer's currency the request is refused with `currency_mismatch` and nothing is sent. `GET /v1/listings/{id}/offer-floor` returns the floor in the currency of the listing on that platform, with `currency`.
+
+  `GET /v1/insights/by-platform` gains the top-level `currency` and `unconvertedSales`.
+
+  Rules you saved with fixed amounts (counter with, amount off, offer price) keep meaning your store currency: when a rule answers or sends an offer on a listing in another currency, the amount is converted at the day's rate. Your floor and break-even are applied the same way.
+
+  Types: `currency` and `unconvertedSales` on totals responses, and `health.unconvertedSales`, are no longer optional in the SDK types (the API always sends them). A goal carries `targetCurrency`, and its progress `targetInCurrency`. The item analytics response carries `priceCurrency`. The `sale.detected` test delivery no longer includes `netProfit`, which a real delivery never had. A currency whose last published exchange rate is more than ten days old on the day of a sale now counts as unconverted for that sale.
+- Glance: `crossly.glance.get({ orders, tz })` and the MCP tool `get_glance` over the new GET /v1/glance. One small response for watch faces and home-screen widgets: 30-day net sales, the number of orders to ship, the unread count and a short, flat list of the orders to ship (about 4.5 KB with 12 orders). A part your token may not read is null: revenue needs `analytics:read`, the to-ship count and list `orders:read`, unread `inbox:read`.
+
 ## 0.3.20
 
 _2026-12-29_
