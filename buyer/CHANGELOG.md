@@ -1,5 +1,14 @@
 # @crossly/buyer-cli
 
+## 0.2.14
+
+_2026-12-31_
+
+- The buyer glance for watches is on the Buyer API: `GET /v1/buyer/glance` returns, in one small flat response (about 3 KB), the orders on the way (stage, carrier, estimated day, the carrier's latest line), the offers waiting on you (a seller's offer to answer, an accepted offer to pay), saved items that got cheaper (was and now, each with its `currency`), the unread message count and one headline. SDK: `client.glance.get({ orders, limit })`. MCP: `get_my_glance` (in the `shopping` toolset, not in the hosted default list). CLI: `crossly-buyer widget glance`. Each section needs its own scope (`buyer:orders:read`, `buyer:offers:read`, `buyer:wishlist:read`, `buyer:profile:read`) and is `null` without it; a token with none of the four is refused. Read only.
+- The glance the Crossly Shop phone widgets show is on the Buyer API: `GET /v1/buyer/widget/summary` returns up to three orders worth watching (stage, carrier, estimated delivery day), up to three saved items (watchlist and wishlists, `source` says which) that cost less than when you saved them, up to three of today's deals and the next drop. SDK: `client.phoneWidget.summary()`. MCP: `get_my_phone_widget_summary` (in the `shopping` toolset, not in the hosted default list). CLI: `crossly-buyer widget summary`. Needs `buyer:orders:read`; the price drops are filled only for a token that also holds `buyer:wishlist:read`. Read only.
+
+  Wishlist items now remember what they cost when they were saved: `GET /v1/buyer/wishlists/{id}/items` returns `priceAtAddCents` on each item (null for items saved before this release, until their price is next read).
+
 ## 0.2.13
 
 _2026-12-30_

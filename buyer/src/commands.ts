@@ -157,6 +157,10 @@ const MAP: Record<string, string> = {
   list_my_wallet_perks: 'wallets perks',
   // Store credit per store (a return, a loyalty reward or goodwill), spent at that store's checkout by itself.
   list_my_store_credit: 'wallets store-credit',
+  // The glance the phone widgets show: parcels on their way, watched items that got cheaper, deals, the next drop.
+  get_my_phone_widget_summary: 'widget summary',
+  // The watch-sized glance: the most pressing thing, orders, offers waiting on you, price drops, unread messages.
+  get_my_glance: 'widget glance',
   // W7 buyer companies: teammates, roles, approval limits, spend approvals, shared addresses; paying an invoice.
   get_my_company: 'company get',
   create_company: 'company create',
