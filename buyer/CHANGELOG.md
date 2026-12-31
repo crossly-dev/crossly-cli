@@ -1,5 +1,11 @@
 # @crossly/buyer-cli
 
+## 0.2.15
+
+_2026-12-31_
+
+- Maintenance release: internal changes and dependency updates, with no change recorded for users of the package.
+
 ## 0.2.14
 
 _2026-12-31_
