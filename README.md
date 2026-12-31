@@ -87,7 +87,7 @@ Questions or bugs: [support@crossly.net](mailto:support@crossly.net), [crossly.n
 
 [MIT](LICENSE)
 
-_Synced from the Crossly monorepo at 6486af29f9. Open issues here; pull requests are welcome but are applied upstream._
+_Synced from the Crossly monorepo at 29340bc014. Open issues here; pull requests are welcome but are applied upstream._
 
 ---
 
