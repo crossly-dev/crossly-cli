@@ -1,6 +1,6 @@
 {
   "name": "@crossly/cli",
-  "version": "0.3.27",
+  "version": "0.3.28",
   "description": "Crossly from the terminal — every endpoint, for people and for agents.",
   "license": "MIT",
   "homepage": "https://crossly.net",
@@ -50,7 +50,7 @@
   "dependencies": {
     "@atlasauth/backend": "0.72.1",
     "@crossly/sdk": "^0.3.18",
-    "@crossly/mcp": "^0.3.27"
+    "@crossly/mcp": "^0.3.28"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
@@ -64,6 +64,6 @@
     "access": "public"
   },
   "crossly": {
-    "sourceHash": "aec1275e5085848c0d72c87e7426a1462e02a102654d70eccfda6d3da4e841d0"
+    "sourceHash": "a22a6d90b67ee81e06f01e3bf8c734016bedd8181728e5abb754972c0948dfb7"
   }
 }
